@@ -7,8 +7,8 @@
 <title>WEBカタログ｜株式会社三立</title>
 <link rel="stylesheet" href="../styles.css?v=20261202-quicknav">
 <link rel="stylesheet" href="../preview-pages.css?v=20261202">
-<link rel="stylesheet" href="../catalog-book.css?v=5">
-<script defer src="../catalog-book.js?v=4"></script>
+<link rel="stylesheet" href="../catalog-book.css?v=6">
+<script defer src="../catalog-book.js?v=5"></script>
 </head>
 <body class="p-body c-page">
 <a class="skip-link" href="#content">本文へ移動</a>
@@ -16,36 +16,55 @@
 <main id="content">
 <div class="p-hero"><div class="shell">
   <nav class="p-breadcrumb" aria-label="現在の位置"><a href="../index.html">トップ</a><span aria-hidden="true"> / </span><span aria-current="page">WEBカタログ</span></nav>
-  <div class="p-hero-inner"><div><p class="p-kicker" lang="en">WEB CATALOG</p><h1>WEBカタログ</h1><p class="p-lead">プール用品からフィットネス機器まで、施設向け商品のカタログをご覧いただけます。</p></div></div>
+  <div class="p-hero-inner"><div><p class="p-kicker" lang="en">WEB CATALOG</p><h1>WEBカタログ</h1><p class="p-lead">同じサンプルカタログを、2つの閲覧方法でご確認いただけます。</p></div></div>
 </div></div>
-<div class="shell p-content"><section class="p-section c-reader" id="catalog-book" aria-labelledby="catalog-book-title">
-  <div class="c-reader-head">
-    <div><div class="c-reader-label"><span class="c-mobile-only c-reader-kicker" lang="en" aria-hidden="true">WEB CATALOG</span><span class="c-sample">操作確認用サンプル</span></div><h2 id="catalog-book-title"><span class="c-reader-category">プール・フィットネス</span> <span class="c-reader-title">商品カタログ</span></h2></div>
-    <div class="c-pdf-actions"><a class="p-link" href="../assets/catalog-sample.pdf" target="_blank" rel="noopener noreferrer" aria-label="サンプルPDFで見る（別タブで開きます）">PDFで見る</a><a class="p-link" href="../assets/catalog-sample.pdf" download>PDFをダウンロード</a></div>
+<div class="shell p-content"><section class="p-section c-reader c-compare" id="catalog-book" aria-label="WEBカタログの閲覧方法">
+  <div class="c-compare-intro c-mobile-only">
+    <p class="c-reader-kicker" lang="en" aria-hidden="true">WEB CATALOG</p>
+    <h2>WEBカタログ</h2>
   </div>
-  <p class="c-sample-note c-desktop-only">写真・掲載内容はイメージです。実際の商品カタログではありません。</p>
-  <div class="c-viewer" id="catalog-viewer" hidden>
-    <div class="c-book" tabindex="0" role="group" aria-label="ページめくりカタログ" aria-describedby="catalog-controls-help">
-      <img class="c-page-image c-page-image-first" width="750" height="1061" alt="" draggable="false">
-      <img class="c-page-image c-page-image-second" width="750" height="1061" alt="" draggable="false">
-      <div class="c-curl" aria-hidden="true" hidden>
-        <img class="c-sheet c-curl-front" alt="" draggable="false">
-        <div class="c-curl-shadow"><div class="c-curl-fold"><img class="c-sheet c-curl-back" alt="" draggable="false"><div class="c-curl-gloss"></div></div></div>
+  <div class="c-compare-tabs" role="tablist" aria-label="閲覧方法を切り替える" hidden>
+    <button type="button" class="c-compare-tab" role="tab" id="catalog-tab-pdf" aria-controls="catalog-panel-pdf" aria-selected="true">PDFで見る<span>（基本案）</span></button>
+    <button type="button" class="c-compare-tab" role="tab" id="catalog-tab-book" aria-controls="catalog-panel-book" aria-selected="false" tabindex="-1">本のようにめくる<span>（追加案）</span></button>
+  </div>
+  <div class="c-compare-panel" id="catalog-panel-pdf" role="tabpanel" aria-labelledby="catalog-tab-pdf" tabindex="0">
+    <div class="c-pdf-card">
+      <div class="c-pdf-card-head">
+        <div class="c-pdf-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg></div>
+        <div><p class="c-pdf-meta"><span lang="en">PDF</span><span>6ページ</span></p><h2>商品カタログ</h2></div>
       </div>
-      <div class="c-slide" aria-hidden="true" hidden><img class="c-slide-current" alt="" draggable="false"><img class="c-slide-incoming" alt="" draggable="false"></div>
-      <button type="button" class="c-corner c-corner-prev" data-c-corner="-1" aria-label="左下の角をめくって前のページへ"></button>
-      <button type="button" class="c-corner c-corner-next" data-c-corner="1" aria-label="右下の角をめくって次のページへ"></button>
+      <p class="c-pdf-summary">プール用品からフィットネス機器まで。確認用のサンプルです。</p>
+      <div class="c-pdf-actions c-basic-actions" role="group" aria-label="PDFの操作"><a class="p-link" href="../assets/catalog-sample.pdf" target="_blank" rel="noopener noreferrer" aria-label="PDFを開く（別タブで開きます）">PDFを開く</a><a class="p-link" href="../assets/catalog-sample.pdf" download>PDFをダウンロード</a></div>
     </div>
-    <div class="c-controls" role="group" aria-label="ページ操作">
-      <button type="button" data-c-prev aria-label="前のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button><span class="c-count" role="status" aria-atomic="true"></span><button type="button" data-c-next aria-label="次のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
+  </div>
+  <div class="c-compare-panel" id="catalog-panel-book" role="tabpanel" aria-labelledby="catalog-tab-book" tabindex="0" hidden>
+    <div class="c-reader-head">
+      <div><div class="c-reader-label"><span class="c-mobile-only c-reader-kicker" lang="en" aria-hidden="true">WEB CATALOG</span><span class="c-sample">操作確認用サンプル</span></div><h2 id="catalog-book-title"><span class="c-reader-category">プール・フィットネス</span> <span class="c-reader-title">商品カタログ</span></h2></div>
+      <div class="c-pdf-actions"><a class="p-link" href="../assets/catalog-sample.pdf" target="_blank" rel="noopener noreferrer" aria-label="PDFを開く（別タブで開きます）">PDFを開く</a><a class="p-link" href="../assets/catalog-sample.pdf" download>PDFをダウンロード</a></div>
     </div>
-    <p class="c-viewer-help" id="catalog-controls-help"><span class="c-help-desktop">下の紙の角をドラッグしてめくるか、左右の矢印で移動できます。</span><span class="c-help-mobile">誌面を左右になぞると、ページがめくれます。</span></p>
+    <p class="c-sample-note c-desktop-only">写真・掲載内容はイメージです。実際の商品カタログではありません。</p>
+    <div class="c-viewer" id="catalog-viewer" hidden>
+      <div class="c-book" tabindex="0" role="group" aria-label="ページめくりカタログ" aria-describedby="catalog-controls-help">
+        <img class="c-page-image c-page-image-first" width="750" height="1061" alt="" draggable="false">
+        <img class="c-page-image c-page-image-second" width="750" height="1061" alt="" draggable="false">
+        <div class="c-curl" aria-hidden="true" hidden>
+          <img class="c-sheet c-curl-front" alt="" draggable="false">
+          <div class="c-curl-shadow"><div class="c-curl-fold"><img class="c-sheet c-curl-back" alt="" draggable="false"><div class="c-curl-gloss"></div></div></div>
+        </div>
+        <div class="c-slide" aria-hidden="true" hidden><img class="c-slide-current" alt="" draggable="false"><img class="c-slide-incoming" alt="" draggable="false"></div>
+        <button type="button" class="c-corner c-corner-prev" data-c-corner="-1" aria-label="左下の角をめくって前のページへ"></button>
+        <button type="button" class="c-corner c-corner-next" data-c-corner="1" aria-label="右下の角をめくって次のページへ"></button>
+      </div>
+      <div class="c-controls" role="group" aria-label="ページ操作">
+        <button type="button" data-c-prev aria-label="前のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button><span class="c-count" role="status" aria-atomic="true"></span><button type="button" data-c-next aria-label="次のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
+      </div>
+      <p class="c-viewer-help" id="catalog-controls-help"><span class="c-help-desktop">下の紙の角をドラッグしてめくるか、左右の矢印で移動できます。</span><span class="c-help-mobile">誌面を左右になぞると、ページがめくれます。</span></p>
+    </div>
+    <div class="c-mobile-only c-reader-download">
+      <div class="c-pdf-actions" role="group" aria-label="PDFで閲覧・ダウンロード"><a class="p-link" href="../assets/catalog-sample.pdf" target="_blank" rel="noopener noreferrer" aria-label="PDFを開く（別タブで開きます）">PDFを開く</a><a class="p-link" href="../assets/catalog-sample.pdf" download>PDFをダウンロード</a></div>
+      <p class="c-sample-note">写真・掲載内容はイメージです。実際の商品カタログではありません。</p>
+    </div>
   </div>
-  <div class="c-mobile-only c-reader-download">
-    <div class="c-pdf-actions" role="group" aria-label="PDFで閲覧・ダウンロード"><a class="p-link" href="../assets/catalog-sample.pdf" target="_blank" rel="noopener noreferrer" aria-label="サンプルPDFで見る（別タブで開きます）">PDFで見る</a><a class="p-link" href="../assets/catalog-sample.pdf" download>PDFをダウンロード</a></div>
-    <p class="c-sample-note">写真・掲載内容はイメージです。実際の商品カタログではありません。</p>
-  </div>
-  <noscript><p class="c-sample-note">ページめくりを使えない場合は、上の「PDFで見る」から全ページをご覧ください。</p></noscript>
 </section><section class="p-section"><h2>カタログを見たあとは</h2><div class="p-actions"><a class="p-link" href="./products.html">施設向け商品を見る</a><a class="p-link" href="https://www.pool-fitness.jp/" target="_blank" rel="noopener noreferrer">繁盛ネットで探す・購入する</a><a class="p-link" href="./contact.html">商品・設備を相談する</a></div></section></div>
 </main>
 <footer class="p-footer"><div class="shell"><a class="footer-wordmark" href="../index.html">SANRITSU <small>株式会社三立</small></a><nav class="p-footer-links" aria-label="ページ一覧"><a class="p-nav-link" href="./pool.html">プール事業</a><a class="p-nav-link" href="./fitness.html">フィットネス事業</a><a class="p-nav-link" href="./works.html">施工事例</a><a class="p-nav-link" href="./products.html">商品</a><a class="p-nav-link" href="./catalog.html" aria-current="page">WEBカタログ</a><a class="p-nav-link" href="./about.html">会社情報</a><a class="p-nav-link" href="./news.html">お知らせ</a><a class="p-nav-link" href="./recruit.html">採用情報</a><a class="p-nav-link" href="./contact.html">お問い合わせ</a></nav><p>下層ページの確認用プレビューです。</p></div></footer>

@@ -1,6 +1,39 @@
 'use strict';
 
 (() => {
+  const list = document.querySelector('.c-compare-tabs');
+  if (!list) return;
+  const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+  if (tabs.length !== 2 || panels.some(panel => !panel)) return;
+
+  function select(target, focus = false) {
+    tabs.forEach((tab, i) => {
+      const active = i === target;
+      const wasHidden = panels[i].hidden;
+      panels[i].hidden = !active;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      if (active && wasHidden) panels[i].dispatchEvent(new Event('catalogshow'));
+    });
+    if (focus) tabs[target].focus({preventScroll:true});
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(i));
+    tab.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const key = event.key;
+      if (!['ArrowLeft','ArrowRight','Home','End'].includes(key)) return;
+      event.preventDefault();
+      select(key === 'Home' ? 0 : key === 'End' ? tabs.length-1 : 1-i, true);
+    });
+  });
+  select(0);
+  list.hidden = false;
+})();
+
+(() => {
   const viewer = document.querySelector('#catalog-viewer');
   if (!viewer) return;
   const subtitles = [
@@ -349,12 +382,17 @@
     if (media.addEventListener) media.addEventListener('change',listener);
     else media.addListener(listener);
   }
-  watch(mobile, () => finish(motion?.commit === true));
-  watch(reduced, () => { if (gesture || motion) finish(motion?.commit === true); });
-  sync();
-  viewer.hidden = false;
-  for (const path of paths) {
-    const preload = new Image();
-    preload.src = path;
+  function showBook() {
+    watch(mobile, () => finish(motion?.commit === true));
+    watch(reduced, () => { if (gesture || motion) finish(motion?.commit === true); });
+    sync();
+    viewer.hidden = false;
+    for (const path of paths) {
+      const preload = new Image();
+      preload.src = path;
+    }
   }
+  const panel = viewer.closest('[role="tabpanel"]');
+  if (panel?.hidden) panel.addEventListener('catalogshow',showBook,{once:true});
+  else showBook();
 })();
