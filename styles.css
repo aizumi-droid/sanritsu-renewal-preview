@@ -241,6 +241,7 @@ h1,h2,h3,p { margin: 0; }
 .catalog-primary strong { display: block; font-size: clamp(1.12rem,2vw,1.48rem); line-height: 1.31; letter-spacing: -.018em; }
 .catalog-button-kicker { display: block; margin-bottom: .34rem; color: #2e6386; font: 800 .74rem/1.08 var(--latin); letter-spacing: .12em; }
 .catalog-primary svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; }
+.catalog-primary .catalog-primary-forward { display: none; }
 .catalog-intro { margin: .87rem 0 1.35rem; max-width: 36em; color: #3d566c; font-size: .94rem; line-height: 1.8; text-wrap: pretty; }
 .catalog-related-title { margin-bottom: .46rem; color: #224e6e; font-size: .91rem; font-weight: 800; }
 .catalog-related ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #bdcfdd; }
@@ -463,34 +464,78 @@ h1,h2,h3,p { margin: 0; }
   .work-name { margin-top: .36rem; font-size: clamp(1.08rem,4.8vw,1.36rem); }
   .work-view { margin-top: .4rem; }
 
-  .section.catalog { padding-block: clamp(40px,11vw,54px); }
+  .section.catalog { padding-block: clamp(33px,9.5vw,51px); }
   .catalog-layout {
-    grid-template-columns: auto minmax(0,1fr);
-    grid-template-areas: "cover title" "cover intro" "button button" "links links";
-    gap: .52rem clamp(12px,4.1vw,22px);
-    padding: clamp(15px,4.4vw,24px);
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "kicker" "title" "intro" "cover" "button" "links";
+    gap: 0;
+    padding: clamp(15px,4.65vw,24px);
+    border: 1px solid #dce9f1;
+    border-radius: 17px;
+    background: #f8fbfd;
   }
   .catalog-copy { display: contents; }
-  .catalog-booklet { grid-area: cover; gap: 5px; margin-bottom: .35rem; }
-  .catalog-booklet-art { --cover-w: clamp(75px,24vw,122px); width: calc(var(--cover-w) + 9px); padding-bottom: 8px; }
-  .catalog-sheet-back { top: 8px; padding: 3px; }
-  .catalog-sheet-back::before { inset: 3px; }
-  .catalog-sheet-lines { height: 12px; margin-top: 6px; }
-  .catalog-cover { padding: 4px; }
-  .catalog-cover-photos { gap: 2px; }
-  .catalog-cover-title { margin: 5px 2px 0; }
-  .catalog-cover-title p { margin-bottom: .24rem; font-size: clamp(.28rem,1.03vw,.43rem); }
-  .catalog-cover-title strong { font-size: clamp(.64rem,3.2vw,1rem); }
-  .catalog-cover-brand { margin: auto 1px 1px auto; font-size: clamp(.39rem,1.55vw,.52rem); }
-  .catalog-booklet figcaption { max-width: 12em; text-align: center; font-size: .62rem; line-height: 1.28; text-wrap: balance; }
-  .catalog .catalog-copy h2 { grid-area: title; align-self: end; margin: 0; color: #0e3855; font-size: clamp(1.14rem,4.75vw,1.53rem); letter-spacing: .01em; }
-  .catalog-intro { grid-area: intro; align-self: start; margin: 0 0 .35rem; font-size: clamp(.78rem,3.32vw,.9rem); line-height: 1.62; text-wrap: pretty; }
-  .catalog-primary { grid-area: button; min-height: 59px; padding: .62rem .78rem; }
-  .catalog-button-kicker { margin-bottom: .28rem; font-size: .66rem; }
-  .catalog-primary strong { font-size: 1.08rem; }
-  .catalog-related { grid-area: links; margin-top: .49rem; }
-  .catalog-related-title { font-size: .8rem; }
-  .catalog-related a { padding-block: .5rem; font-size: .86rem; }
+  .renewal-body .r-catalog .catalog-layout .catalog-copy .r-kicker {
+    grid-area: kicker; margin: 0 0 .22rem; border: 0; padding-bottom: 0;
+    font-size: .7rem; letter-spacing: .15em;
+  }
+  .catalog .catalog-copy h2 {
+    grid-area: title; margin: 0 0 .52rem; color: #0e3855;
+    font-size: clamp(1.55rem,6.65vw,2rem); line-height: 1.16; letter-spacing: -.015em;
+  }
+  .renewal-body .r-catalog .catalog-copy .catalog-intro {
+    grid-area: intro; max-width: 34em; margin: 0 0 .9rem;
+    color: #415b6f; font-size: .9rem; line-height: 1.65; text-wrap: pretty;
+  }
+  .catalog-intro-extra { display: none; }
+
+  .catalog-booklet {
+    grid-area: cover; position: relative; isolation: isolate; overflow: hidden;
+    gap: .24rem; margin: 0 0 .7rem; padding: 16px 8px 8px; border-radius: 10px;
+    background: linear-gradient(150deg,#eef9fd,#d0ebf5 76%,#c9e7f3);
+  }
+  .catalog-booklet::before {
+    content: ""; position: absolute; z-index: -1; inset: 0;
+    background:
+      radial-gradient(circle at 82% 89%,transparent 0 83px,#ffffff90 84px 85px,transparent 86px 108px,#ffffff80 109px 110px,transparent 111px),
+      linear-gradient(135deg,transparent 56%,#ffffff48 56.5% 72%,transparent 72.5%);
+  }
+  .catalog-booklet-art {
+    --cover-w: clamp(105px,31vw,134px);
+    width: calc(var(--cover-w) + 13px); padding-bottom: 13px; transform: rotate(-5deg);
+  }
+  .catalog-sheet-back { top: 11px; padding: 4px; transform: rotate(7deg); }
+  .catalog-sheet-back::before { inset: 4px; }
+  .catalog-sheet-lines { height: 16px; margin-top: 8px; }
+  .catalog-cover { padding: 5px; }
+  .catalog-cover-photos { gap: 3px; }
+  .catalog-cover-title { margin: 7px 2px 0; }
+  .catalog-cover-title p { margin-bottom: .24rem; font-size: clamp(.31rem,1.2vw,.47rem); }
+  .catalog-cover-title strong { font-size: clamp(.91rem,3.75vw,1.13rem); }
+  .catalog-cover-brand { margin: auto 2px 1px auto; font-size: clamp(.4rem,1.6vw,.55rem); }
+  .catalog-booklet figcaption { margin-top: .1rem; color: #3f5c70; font-size: .69rem; line-height: 1.3; }
+
+  .catalog-primary {
+    grid-area: button; min-height: 53px; padding: .56rem .78rem .56rem .92rem;
+    border-color: #0b4268; border-radius: 9px; background: #0b4268; color: #fff;
+  }
+  .catalog-primary:hover { background: #12354e; border-color: #12354e; }
+  .catalog-primary .catalog-button-kicker,.catalog-primary .catalog-primary-plus { display: none; }
+  .catalog-primary strong { font-size: 1rem; letter-spacing: .005em; }
+  .catalog-primary .catalog-primary-forward {
+    display: block; width: 29px; height: 29px; padding: 5px;
+    border: 1px solid #ffffff52; border-radius: 50%;
+  }
+
+  .catalog-related { grid-area: links; margin-top: .64rem; }
+  .catalog-related-title { display: none; }
+  .catalog-related ul { border-top: 0; }
+  .catalog-related li:last-child { border-bottom: 0; }
+  .r-catalog .catalog-related li a { min-height: 43px; padding-block: .44rem; color: #1c4f70; font-size: .825rem; }
+  .catalog-related a::after {
+    content: ""; width: 6px; height: 6px; margin-inline-end: 4px; flex: none;
+    border-top: 1.4px solid currentColor; border-right: 1.4px solid currentColor; transform: rotate(45deg);
+  }
 
   .section.about { padding-block: clamp(44px,11.5vw,59px); gap: .85rem; }
   .about-feature,.about-side { grid-template-columns: minmax(0,1fr); }
