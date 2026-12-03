@@ -63,7 +63,7 @@
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     if (commit && motion) index = motion.to;
-    const pointer = gesture?.id;
+    const pointer = gesture?.input === 'pointer' ? gesture.id : undefined;
     gesture = null;
     motion = null;
     stage.classList.remove('is-turning');
@@ -108,7 +108,7 @@
   function clipPolygon(poly, signedDistance, keepPositive) {
     if (!poly.length) return poly;
     const result = [];
-    let a = poly.at(-1);
+    let a = poly[poly.length-1];
     let da = signedDistance(a);
     for (const b of poly) {
       const db = signedDistance(b);
@@ -234,7 +234,7 @@
 
   stage.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || gesture || motion) return;
-    const start = { id:event.pointerId, x:event.clientX, y:event.clientY, ts:performance.now() };
+    const start = { input:'pointer', id:event.pointerId, x:event.clientX, y:event.clientY, ts:performance.now() };
     if (mobile.matches) {
       gesture = { ...start, mode:'swipe-curl' };
       return;
@@ -249,36 +249,34 @@
     paintFold(motion.q.x-direction*11,motion.q.y-9);
   });
 
-  stage.addEventListener('pointermove', event => {
-    const g = gesture;
-    if (!g || g.id !== event.pointerId) return;
-    const dx = event.clientX-g.x, dy = event.clientY-g.y;
-    if (g.mode === 'curl') {
-      paintFold(motion.q.x+dx,motion.q.y+dy);
-      return;
-    }
+  function moveSwipe(g, dx, dy, capture, ending = false) {
     if (!g.direction) {
-      if (Math.max(Math.abs(dx),Math.abs(dy)) < 8) return;
-      if (Math.abs(dy) > Math.abs(dx)*.9) { gesture = null; return; }
+      if (Math.max(Math.abs(dx),Math.abs(dy)) < 6) return;
+      if (Math.abs(dy) > Math.abs(dx)*1.05) { gesture = null; return; }
+      if (Math.abs(dx) <= Math.abs(dy)*1.05) return;
       g.direction = dx < 0 ? 1 : -1;
       if (index+g.direction < 0 || index+g.direction >= paths.length) { gesture = null; return; }
       if (!reduced.matches && !begin(g.direction,'swipe-curl')) { gesture = null; return; }
-      stage.setPointerCapture(g.id);
+      if (capture) stage.setPointerCapture(g.id);
     }
     if (motion) {
       // A horizontal swipe lifts the corner. A slight diagonal follows the thumb.
-      const inward = Math.max(0,-dx*g.direction);
+      const inward = ending ? Math.min(14,Math.abs(dx)) : Math.max(0,-dx*g.direction);
       const lift = clamp(inward*.26-dy*.3,0,Math.min(inward*.58,motion.h*.18));
       paintFold(motion.q.x-g.direction*inward*1.8,motion.h-lift);
     }
-  });
+  }
 
-  function endGesture(event, cancelled = false) {
+  function endGesture(input, id, x, y, cancelled = false) {
     const g = gesture;
-    if (!g || g.id !== event.pointerId) return;
-    const dx = event.clientX-g.x, dy = event.clientY-g.y;
+    if (!g || g.input !== input || g.id !== id) return;
+    const dx = x-g.x, dy = y-g.y;
+    // Some browsers coalesce a quick flick into start/end with no useful move.
+    if (!cancelled && g.mode === 'swipe-curl' && !g.direction && Math.abs(dx) >= 18) {
+      moveSwipe(g,dx,dy,false,true);
+    }
     gesture = null;
-    releasePointer(g.id);
+    if (input === 'pointer') releasePointer(g.id);
     if (g.mode === 'curl') {
       const tap = Math.hypot(dx,dy) < 7;
       const inward = -dx*g.direction;
@@ -286,19 +284,73 @@
       settle(!cancelled && (tap || enough),tap && !cancelled);
     } else if (g.direction) {
       const distance = -dx*g.direction;
-      const quick = distance >= 26 && distance/Math.max(1,performance.now()-g.ts) > .44;
+      const quick = distance >= 18 && distance/Math.max(1,performance.now()-g.ts) > .28;
       const width = motion?.w ?? stage.getBoundingClientRect().width;
-      const commit = !cancelled && distance > 0 && (distance >= Math.min(72,width*.2) || quick);
+      const commit = !cancelled && distance > 0 && Math.abs(dx) > Math.abs(dy)*.82
+        && (distance >= Math.min(54,width*.16) || quick);
       if (motion) settle(commit);
       else if (commit) navigate(g.direction);
     }
   }
 
-  stage.addEventListener('pointerup', event => endGesture(event));
-  stage.addEventListener('pointercancel', event => endGesture(event,true));
-  stage.addEventListener('lostpointercapture', event => { if (gesture?.id === event.pointerId) endGesture(event,true); });
-  mobile.addEventListener('change', () => finish(motion?.commit === true));
-  reduced.addEventListener('change', () => { if (gesture || motion) finish(motion?.commit === true); });
+  stage.addEventListener('pointermove', event => {
+    const g = gesture;
+    if (!g || g.input !== 'pointer' || g.id !== event.pointerId) return;
+    const dx = event.clientX-g.x, dy = event.clientY-g.y;
+    if (g.mode === 'curl') paintFold(motion.q.x+dx,motion.q.y+dy);
+    else moveSwipe(g,dx,dy,!g.direction);
+  });
+  const endPointer = (event, cancelled) => endGesture('pointer',event.pointerId,event.clientX,event.clientY,cancelled);
+  stage.addEventListener('pointerup', event => endPointer(event,false));
+  stage.addEventListener('pointercancel', event => endPointer(event,true));
+  stage.addEventListener('lostpointercapture', event => endPointer(event,true));
+
+  // Native touch input is independent of pointer capture, which a mobile
+  // browser can cancel as it decides whether to scroll the page.
+  const changedTouch = (event, id) => Array.from(event.changedTouches).find(t => t.identifier === id);
+  stage.addEventListener('touchstart', event => {
+    if (!mobile.matches || motion) return;
+    if (event.touches.length !== 1) {
+      if (gesture?.input === 'touch') endGesture('touch',gesture.id,gesture.x,gesture.y,true);
+      return;
+    }
+    if (gesture?.input === 'touch' || gesture?.direction) return;
+    const t = event.changedTouches[0];
+    if (t) gesture = { input:'touch', id:t.identifier, x:t.clientX, y:t.clientY, ts:performance.now(), mode:'swipe-curl' };
+  }, {passive:true});
+  stage.addEventListener('touchmove', event => {
+    const g = gesture;
+    if (!g || g.input !== 'touch') return;
+    if (event.touches.length !== 1) {
+      endGesture('touch',g.id,g.x,g.y,true);
+      return;
+    }
+    const t = changedTouch(event,g.id);
+    if (!t) return;
+    const dx = t.clientX-g.x, dy = t.clientY-g.y;
+    const towardPage = dx < 0 ? index+1 < paths.length : index > 0;
+    // Reserve a predominantly horizontal move immediately, before scroll
+    // arbitration. Let vertical scrolling and multi-touch stay native.
+    if (event.cancelable && (g.direction || (towardPage && Math.abs(dx) >= 3 && Math.abs(dx) > Math.abs(dy)*1.05))) {
+      event.preventDefault();
+    }
+    moveSwipe(g,dx,dy,false);
+  }, {passive:false});
+  for (const type of ['touchend','touchcancel']) {
+    stage.addEventListener(type, event => {
+      const g = gesture;
+      if (!g || g.input !== 'touch') return;
+      const t = changedTouch(event,g.id);
+      if (t) endGesture('touch',g.id,t.clientX,t.clientY,type === 'touchcancel');
+      else if (type === 'touchcancel' && !event.touches.length) endGesture('touch',g.id,g.x,g.y,true);
+    }, {passive:true});
+  }
+  function watch(media, listener) {
+    if (media.addEventListener) media.addEventListener('change',listener);
+    else media.addListener(listener);
+  }
+  watch(mobile, () => finish(motion?.commit === true));
+  watch(reduced, () => { if (gesture || motion) finish(motion?.commit === true); });
   sync();
   viewer.hidden = false;
   for (const path of paths) {
