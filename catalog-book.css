@@ -71,6 +71,17 @@
     box-shadow:0 4px 12px #15334630,0 0 0 1px #143a5524; cursor:grab;
   }
   .c-book.is-turning { cursor:grabbing; }
+  .c-curl { overflow:hidden; }
+  .c-curl .c-sheet,.c-curl[data-direction="-1"] .c-sheet { inset:0; width:100%; }
+  .c-curl .c-curl-back { display:none; }
+  .c-curl::before {
+    content:""; position:absolute; inset:0; clip-path:var(--turn-reveal,polygon(0 0,0 0,0 0));
+    background:linear-gradient(var(--turn-angle,90deg),#102f4942 var(--turn-crease,0px),transparent calc(var(--turn-crease,0px) + 23px));
+  }
+  .c-curl .c-curl-gloss {
+    opacity:1; mix-blend-mode:normal;
+    background:linear-gradient(var(--turn-angle,90deg),#c7d7e3 var(--turn-crease,0px),#e7eff4 calc(var(--turn-crease,0px) + 8px),#fcfdfe calc(var(--turn-crease,0px) + 32px),#e8f0f5);
+  }
   .c-book::after,.c-page-image-second,.c-corner,.c-help-desktop { display:none; }
   .c-controls { width:min(100% - 16px,230px); grid-template-columns:44px minmax(0,1fr) 44px; gap:8px; margin-top:12px; }
   .c-controls button { border-radius:9px; }

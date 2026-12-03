@@ -72,14 +72,14 @@
     sync();
   }
 
-  function begin(direction, isMobile) {
-    const to = index + direction * (isMobile ? 1 : 2);
+  function begin(direction, mode) {
+    const to = index + direction * (mode === 'curl' ? 2 : 1);
     if (to < 0 || to >= paths.length) return false;
     const {width:w, height:h} = stage.getBoundingClientRect();
     if (!w || !h) return false;
-    motion = { direction, to, w, h, mode:isMobile ? 'slide' : 'curl', settling:false };
+    motion = { direction, to, w, h, mode, settling:false };
     stage.classList.add('is-turning');
-    if (isMobile) {
+    if (mode === 'slide') {
       image(slideNow, index, true);
       image(slideNext, to, true);
       paintSlide(0);
@@ -90,9 +90,14 @@
       motion.x = motion.q.x;
       motion.y = h;
       curl.dataset.direction = String(direction);
-      image(front, forward ? index + 1 : index, true);
-      image(back, forward ? to : to + 1, true);
-      image(pages[forward ? 1 : 0], forward ? to + 1 : to, true);
+      if (mode === 'swipe-curl') {
+        image(front, index, true);
+        image(pages[0], to, true);
+      } else {
+        image(front, forward ? index + 1 : index, true);
+        image(back, forward ? to : to + 1, true);
+        image(pages[forward ? 1 : 0], forward ? to + 1 : to, true);
+      }
       paintFold(motion.q.x, h);
       curl.hidden = false;
     }
@@ -126,17 +131,20 @@
   }
 
   function paintFold(rawX, rawY) {
-    const {direction,w,h,q} = motion;
-    const x0 = direction === 1 ? w / 2 : 0;
-    const x1 = x0 + w / 2;
-    let x = clamp(rawX, 0, w);
+    const {direction,w,h,q,mode} = motion;
+    const single = mode === 'swipe-curl';
+    const x0 = !single && direction === 1 ? w / 2 : 0;
+    const x1 = x0 + (single ? w : w / 2);
+    let x = clamp(rawX, single ? -w : 0, single ? 2*w : w);
     let y = clamp(rawY, 0, h);
-    // Keep the folded leaf attached at the spine even for steep diagonal drags.
-    const radius = w / 2;
-    const distance = Math.hypot(x - radius, y - h);
-    if (distance > radius) {
-      x = radius + (x - radius) * radius / distance;
-      y = h + (y - h) * radius / distance;
+    if (!single) {
+      // Keep the spread's folded leaf attached at the spine.
+      const radius = w / 2;
+      const distance = Math.hypot(x - radius, y - h);
+      if (distance > radius) {
+        x = radius + (x - radius) * radius / distance;
+        y = h + (y - h) * radius / distance;
+      }
     }
     motion.x = x;
     motion.y = y;
@@ -150,12 +158,19 @@
     const m = ((q.x+x)*nx + (q.y+y)*ny)/2;
     const square = [[x0,0],[x1,0],[x1,h],[x0,h]];
     const side = ([u,v]) => u*nx + v*ny - m;
+    const revealed = clipValue(clipPolygon(square, side, true));
     front.style.clipPath = clipValue(clipPolygon(square, side, false), x0);
-    fold.style.clipPath = clipValue(clipPolygon(square, side, true));
+    fold.style.clipPath = revealed;
     // Reflect the folded part so the reverse face turns with the user's paper corner.
     const xy = -2*nx*ny;
     fold.style.transform = 'matrix(' + [1-2*nx*nx,xy,xy,1-2*ny*ny,2*m*nx,2*m*ny].join(',') + ')';
-    gloss.style.setProperty('--fold-angle', Math.atan2(ny,nx)*180/Math.PI + 90 + 'deg');
+    const angle = Math.atan2(ny,nx)*180/Math.PI + 90 + 'deg';
+    gloss.style.setProperty('--fold-angle', angle);
+    if (single) {
+      curl.style.setProperty('--turn-reveal', revealed);
+      curl.style.setProperty('--turn-angle', angle);
+      curl.style.setProperty('--turn-crease', (m - Math.min(0,w*nx) - Math.min(0,h*ny)) + 'px');
+    }
   }
 
   function paintSlide(x) {
@@ -172,9 +187,13 @@
     m.settling = true;
     m.commit = commit;
     const startX = m.x;
-    const endX = m.mode === 'slide' ? (commit ? -m.direction*m.w : 0) : (commit ? m.w-m.q.x : m.q.x);
+    const endX = m.mode === 'slide'
+      ? (commit ? -m.direction*m.w : 0)
+      : !commit ? m.q.x : m.mode === 'swipe-curl' ? m.q.x-m.direction*2*m.w : m.w-m.q.x;
     const startY = m.y;
-    const duration = m.mode === 'slide' ? (commit ? 265 : 180) : (fromButton ? 670 : commit ? 470 : 260);
+    const duration = m.mode === 'slide' ? (commit ? 265 : 180)
+      : m.mode === 'swipe-curl' ? (commit ? 340 : 230)
+      : (fromButton ? 670 : commit ? 470 : 260);
     const arc = m.mode === 'curl' && commit ? Math.min(m.h*.14,Math.abs(startX-endX)*.17) : 0;
     const started = performance.now();
     function advance(timestamp) {
@@ -182,7 +201,7 @@
       const t = clamp((timestamp-started)/duration,0,1);
       const e = m.mode === 'curl' && fromButton ? (1-Math.cos(t*Math.PI))/2 : 1-(1-t)**3;
       const x = startX+(endX-startX)*e;
-      if (m.mode === 'curl') paintFold(x,startY+(m.h-startY)*e-Math.sin(e*Math.PI)*arc);
+      if (m.mode !== 'slide') paintFold(x,startY+(m.h-startY)*e-Math.sin(e*Math.PI)*arc);
       else paintSlide(x);
       if (t < 1) frame = requestAnimationFrame(advance);
       else finish(commit);
@@ -197,7 +216,7 @@
     if (reduced.matches) {
       index = to;
       sync();
-    } else if (begin(direction, mobile.matches)) settle(true, true);
+    } else if (begin(direction, mobile.matches ? 'slide' : 'curl')) settle(true, true);
   }
 
   prev.addEventListener('click', () => navigate(-1));
@@ -217,13 +236,13 @@
     if (!event.isPrimary || event.button !== 0 || gesture || motion) return;
     const start = { id:event.pointerId, x:event.clientX, y:event.clientY, ts:performance.now() };
     if (mobile.matches) {
-      gesture = { ...start, mode:'slide' };
+      gesture = { ...start, mode:'swipe-curl' };
       return;
     }
     const corner = event.target.closest('[data-c-corner]');
     if (!corner || corner.disabled || reduced.matches) return;
     const direction = Number(corner.dataset.cCorner);
-    if (!begin(direction, false)) return;
+    if (!begin(direction, 'curl')) return;
     event.preventDefault();
     stage.setPointerCapture(start.id);
     gesture = { ...start, mode:'curl', direction };
@@ -243,10 +262,15 @@
       if (Math.abs(dy) > Math.abs(dx)*.9) { gesture = null; return; }
       g.direction = dx < 0 ? 1 : -1;
       if (index+g.direction < 0 || index+g.direction >= paths.length) { gesture = null; return; }
-      if (!reduced.matches && !begin(g.direction,true)) { gesture = null; return; }
+      if (!reduced.matches && !begin(g.direction,'swipe-curl')) { gesture = null; return; }
       stage.setPointerCapture(g.id);
     }
-    if (motion) paintSlide(dx);
+    if (motion) {
+      // A horizontal swipe lifts the corner. A slight diagonal follows the thumb.
+      const inward = Math.max(0,-dx*g.direction);
+      const lift = clamp(inward*.26-dy*.3,0,Math.min(inward*.58,motion.h*.18));
+      paintFold(motion.q.x-g.direction*inward*1.8,motion.h-lift);
+    }
   });
 
   function endGesture(event, cancelled = false) {
