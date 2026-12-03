@@ -7,8 +7,8 @@
 <title>WEBカタログ｜株式会社三立</title>
 <link rel="stylesheet" href="../styles.css?v=20261202-quicknav">
 <link rel="stylesheet" href="../preview-pages.css?v=20261202">
-<link rel="stylesheet" href="../catalog-book.css?v=1">
-<script defer src="../catalog-book.js?v=1"></script>
+<link rel="stylesheet" href="../catalog-book.css?v=2">
+<script defer src="../catalog-book.js?v=2"></script>
 </head>
 <body class="p-body c-page">
 <a class="skip-link" href="#content">本文へ移動</a>
@@ -31,12 +31,18 @@
     <div class="c-book" tabindex="0" role="group" aria-label="ページめくりカタログ" aria-describedby="catalog-controls-help">
       <img class="c-page-image c-page-image-first" width="750" height="1061" alt="" draggable="false">
       <img class="c-page-image c-page-image-second" width="750" height="1061" alt="" draggable="false">
-      <div class="c-leaf" aria-hidden="true" hidden><img class="c-face c-face-front" alt="" draggable="false"><img class="c-face c-face-back" alt="" draggable="false"></div>
+      <div class="c-curl" aria-hidden="true" hidden>
+        <img class="c-sheet c-curl-front" alt="" draggable="false">
+        <div class="c-curl-shadow"><div class="c-curl-fold"><img class="c-sheet c-curl-back" alt="" draggable="false"><div class="c-curl-gloss"></div></div></div>
+      </div>
+      <div class="c-slide" aria-hidden="true" hidden><img class="c-slide-current" alt="" draggable="false"><img class="c-slide-incoming" alt="" draggable="false"></div>
+      <button type="button" class="c-corner c-corner-prev" data-c-corner="-1" aria-label="左下の角をめくって前のページへ"></button>
+      <button type="button" class="c-corner c-corner-next" data-c-corner="1" aria-label="右下の角をめくって次のページへ"></button>
     </div>
     <div class="c-controls" role="group" aria-label="ページ操作">
-      <button type="button" data-c-prev>前のページ</button><span class="c-count" role="status" aria-atomic="true"></span><button type="button" data-c-next>次のページ</button>
+      <button type="button" data-c-prev aria-label="前のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button><span class="c-count" role="status" aria-atomic="true"></span><button type="button" data-c-next aria-label="次のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
     </div>
-    <p class="c-viewer-help" id="catalog-controls-help"><span class="c-help-desktop">ボタン、またはカタログにフォーカスしてキーボードの左右キーでめくれます。</span><span class="c-help-mobile">左右にスワイプ、またはボタンでめくれます。</span></p>
+    <p class="c-viewer-help" id="catalog-controls-help"><span class="c-help-desktop">下の紙の角をドラッグしてめくるか、左右の矢印で移動できます。</span><span class="c-help-mobile">左右にスワイプしてページを移動できます。</span></p>
   </div>
   <noscript><p class="c-sample-note">ページめくりを使えない場合は、上の「PDFで見る」から全ページをご覧ください。</p></noscript>
 </section><section class="p-section"><h2>カタログを見たあとは</h2><div class="p-actions"><a class="p-link" href="./products.html">施設向け商品を見る</a><a class="p-link" href="https://www.pool-fitness.jp/" target="_blank" rel="noopener noreferrer">繁盛ネットで探す・購入する</a><a class="p-link" href="./contact.html">商品・設備を相談する</a></div></section></div>
